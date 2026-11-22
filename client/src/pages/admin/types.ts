@@ -55,7 +55,6 @@ export interface AdminInvitation {
   notes: string | null;
   respondentName: string | null;
   attendingCount: number;
-  dietaryNotes: string | null;
   message: string | null;
   /** Solo llega para el administrador y los novios */
   giftReceivedAt: string | null;
@@ -100,7 +99,6 @@ export interface InvitationDetail {
   link: string;
   respondentName: string | null;
   attendingCount: number;
-  dietaryNotes: string | null;
   devices: { id: string; deviceId: string; fingerprintHash: string | null; firstSeen: string; lastSeen: string }[];
   accessLogs: AccessLogRow[];
 }

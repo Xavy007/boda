@@ -91,7 +91,6 @@ export interface InvitationData {
     confirmedAt: string | null;
     respondentName: string | null;
     attendingCount: number;
-    dietaryNotes: string | null;
     message: string | null;
   };
   event: PublicEvent;

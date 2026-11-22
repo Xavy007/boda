@@ -81,7 +81,6 @@ export async function listInvitations(req: Request, res: Response) {
         notes: inv.notes,
         respondentName: canSend ? inv.respondentName : null,
         attendingCount: canSend ? inv.attendingCount : 0,
-        dietaryNotes: canSend ? inv.dietaryNotes : null,
         message: canSend ? inv.message : null,
         giftReceivedAt: canSeeGift ? inv.giftReceivedAt : null,
         giftNote: canSeeGift ? inv.giftNote : null,

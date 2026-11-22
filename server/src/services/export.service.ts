@@ -33,7 +33,6 @@ export async function buildExportWorkbook(): Promise<Buffer> {
     { header: 'Cupos', key: 'max', width: 8 },
     { header: 'Asisten', key: 'count', width: 9 },
     { header: 'Confirmó', key: 'respondent', width: 30 },
-    { header: 'Restricciones alimentarias', key: 'diet', width: 36 },
     { header: 'Teléfono', key: 'phone', width: 16 },
     { header: 'Email', key: 'email', width: 26 },
     { header: 'Mensaje', key: 'message', width: 50 },
@@ -47,7 +46,6 @@ export async function buildExportWorkbook(): Promise<Buffer> {
       max: inv.maxGuests,
       count: inv.status === 'CONFIRMADO' ? inv.attendingCount : 0,
       respondent: inv.respondentName ?? '',
-      diet: inv.dietaryNotes ?? '',
       phone: inv.contactPhone ?? '',
       email: inv.contactEmail ?? '',
       message: inv.message ?? '',
@@ -63,7 +61,6 @@ export async function buildExportWorkbook(): Promise<Buffer> {
     { header: 'Lado', key: 'side', width: 12 },
     { header: 'Confirmó', key: 'respondent', width: 30 },
     { header: 'Personas', key: 'count', width: 10 },
-    { header: 'Restricciones alimentarias', key: 'diet', width: 36 },
     { header: 'Teléfono', key: 'phone', width: 16 },
   ];
   let n = 0;
@@ -74,7 +71,6 @@ export async function buildExportWorkbook(): Promise<Buffer> {
       side: sideLabel(inv.side),
       respondent: inv.respondentName ?? '',
       count: inv.attendingCount,
-      diet: inv.dietaryNotes ?? '',
       phone: inv.contactPhone ?? '',
     });
   }

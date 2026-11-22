@@ -146,7 +146,6 @@ function Summary({ data }: { data: InvitationData }) {
       <div className="mt-5 rounded-2xl bg-ivory px-5 py-5">
         <p className="font-serif text-5xl leading-none text-ink">{n}</p>
         <p className="mt-1 text-sm uppercase tracking-[0.18em] text-ink/55">{n === 1 ? 'persona confirmada' : 'personas confirmadas'}</p>
-        {invitation.dietaryNotes && <p className="mt-2 text-xs text-ink/55">🍽 {invitation.dietaryNotes}</p>}
       </div>
       {invitation.message && <p className="mt-4 rounded-2xl bg-ivory p-4 font-serif italic text-ink/70">“{invitation.message}”</p>}
     </div>
@@ -171,8 +170,6 @@ function RsvpForm({
     invitation.status === 'PENDIENTE' ? null : invitation.status === 'CONFIRMADO',
   );
   const [count, setCount] = useState(() => Math.min(max, Math.max(1, invitation.attendingCount || max)));
-  const [diet, setDiet] = useState(invitation.dietaryNotes ?? '');
-  const [showDiet, setShowDiet] = useState(Boolean(invitation.dietaryNotes));
   const [message, setMessage] = useState(invitation.message ?? '');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -190,7 +187,6 @@ function RsvpForm({
         body: {
           attending,
           count: attending ? count : 0,
-          dietaryNotes: attending && showDiet ? diet.trim() || null : null,
           message: message.trim() || null,
         },
       });
@@ -280,27 +276,6 @@ function RsvpForm({
                   )}
                 </div>
               )}
-
-              {attending &&
-                (showDiet ? (
-                  <div>
-                    <label className="label" htmlFor="rsvp-diet">
-                      Restricciones alimentarias
-                    </label>
-                    <input
-                      id="rsvp-diet"
-                      className="input"
-                      value={diet}
-                      onChange={(e) => setDiet(e.target.value)}
-                      placeholder="Ej.: 1 vegetariano, alergia al maní"
-                      maxLength={300}
-                    />
-                  </div>
-                ) : (
-                  <button type="button" onClick={() => setShowDiet(true)} className="min-h-[44px] text-sm text-sage underline-offset-4 hover:underline">
-                    + ¿Alguna restricción alimentaria?
-                  </button>
-                ))}
 
               <div>
                 <label className="label" htmlFor="rsvp-message">

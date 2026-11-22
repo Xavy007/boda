@@ -537,7 +537,6 @@ function ContactModal({ invitation, onClose, onSaved }: { invitation: AdminInvit
                 : 'No asisten'}
             </p>
             <p className="mt-1 text-ink/65">Respondió: {invitation.respondentName} · {fmtDateTime(invitation.confirmedAt)}</p>
-            {invitation.dietaryNotes && <p className="mt-1 text-xs text-ink/55">🍽 {invitation.dietaryNotes}</p>}
             {invitation.message && <p className="mt-2 font-serif italic">“{invitation.message}”</p>}
           </div>
         ) : (
@@ -728,7 +727,6 @@ function DetailModal({ id, onClose, onChanged }: { id: string | null; onClose: (
                     : 'No asisten'}
                 </p>
                 {detail.respondentName && <p className="mt-1 text-ink/65">Confirmó: {detail.respondentName}</p>}
-                {detail.dietaryNotes && <p className="mt-1 text-xs text-ink/55">🍽 {detail.dietaryNotes}</p>}
               </div>
             )}
             {detail.message && <p className="mt-3 rounded-2xl bg-sage/10 p-4 font-serif text-base italic">“{detail.message}”</p>}

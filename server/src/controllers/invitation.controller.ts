@@ -19,7 +19,6 @@ function view(inv: Invitation, settings: EventSettings) {
       confirmedAt: inv.confirmedAt?.toISOString() ?? null,
       respondentName: inv.respondentName,
       attendingCount: inv.attendingCount,
-      dietaryNotes: inv.dietaryNotes,
       message: inv.message,
     },
     event: toPublicEvent(settings),
@@ -54,7 +53,6 @@ export async function submitRsvp(req: Request, res: Response) {
       confirmedAt: new Date(),
       respondentName: body.name ?? cleanFamilyName(inv.familyName),
       attendingCount: body.attending ? body.count : 0,
-      dietaryNotes: body.attending ? body.dietaryNotes : null,
       message: body.message,
     },
   });

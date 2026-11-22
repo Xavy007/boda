@@ -16,7 +16,8 @@ export const rsvpSchema = z
     // Opcional: la invitación ya identifica a quién responde
     name: optionalText(120),
     count: z.number().int().min(0).max(30).default(1),
-    dietaryNotes: optionalText(300),
+    /** Ya no se pide; se acepta y se ignora por si un navegador tiene la versión anterior en caché */
+    dietaryNotes: z.unknown().optional(),
     message: optionalText(1000),
   })
   .strict();
