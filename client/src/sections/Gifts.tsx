@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { IconCheck, IconCopy, IconGift } from '@/components/Icons';
+import { IconCheck, IconCopy, IconDownload, IconGift } from '@/components/Icons';
 import { SectionHeading } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { copyText } from '@/lib/format';
@@ -53,7 +53,7 @@ export function Gifts({ gift }: { gift: GiftInfo }) {
     ['Alias', gift.alias],
   ].filter((r): r is [string, string] => Boolean(r[1]));
 
-  if (!rows.length && !gift.registryUrl && !gift.message) return null;
+  if (!rows.length && !gift.registryUrl && !gift.message && !gift.qrImage) return null;
 
   return (
     <section className="bg-paper/60 px-5 py-24 sm:py-32" aria-label="Mesa de regalos">
@@ -67,6 +67,20 @@ export function Gifts({ gift }: { gift: GiftInfo }) {
           <a href={gift.registryUrl} target="_blank" rel="noopener noreferrer" className="btn-gold mt-6 w-full">
             Ver {gift.registryName || 'mesa de regalos'}
           </a>
+        )}
+        {gift.qrImage && (
+          <div className="mt-6 rounded-2xl bg-ivory p-4">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-ink/50">Pago con QR</p>
+            <img
+              src={gift.qrImage}
+              alt="Código QR para transferencia"
+              className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-white p-2"
+            />
+            <a href={gift.qrImage} download="qr-regalo.png" className="btn-outline mt-4 inline-flex items-center gap-2">
+              <IconDownload className="h-4 w-4" /> Descargar QR
+            </a>
+            <p className="mt-2 text-xs text-ink/50">Guárdalo y súbelo desde la app de tu banco.</p>
+          </div>
         )}
         {rows.length > 0 && (
           <div className="mt-6 rounded-2xl bg-ivory px-4">

@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import sharp from 'sharp';
 import { prisma } from '../../lib/prisma.js';
 import { itinerarySchema, settingsSchema } from '../../schemas/index.js';
 import { DEFAULT_PALETTE, getSettings, invalidateSettingsCache } from '../../services/event.service.js';
@@ -47,4 +48,30 @@ export async function updateItinerary(req: Request, res: Response) {
   await prisma.eventSettings.update({ where: { id: 1 }, data: { itinerary } });
   invalidateSettingsCache();
   res.json(itinerary);
+}
+
+/**
+ * Recibe la imagen del QR de pago y la devuelve como data URL PNG optimizada.
+ * No se guarda aquí: el panel la pone en giftInfo.qrImage y se guarda con "Guardar cambios".
+ * PNG sin pérdida para que los bancos lo lean bien al escanear o al importarlo desde la galería.
+ */
+export async function uploadGiftQr(req: Request, res: Response) {
+  const file = req.file;
+  if (!file) throw new HttpError(400, 'NO_FILE', 'Adjunta la imagen del QR');
+  let png: Buffer;
+  try {
+    png = await sharp(file.buffer)
+      .rotate()
+      .resize(900, 900, { fit: 'inside', withoutEnlargement: true })
+      .flatten({ background: '#ffffff' })
+      .png({ palette: true, colors: 64, compressionLevel: 9 })
+      .toBuffer();
+  } catch {
+    throw new HttpError(400, 'INVALID_IMAGE', 'No se pudo leer la imagen. Prueba con JPG o PNG.');
+  }
+  const dataUrl = `data:image/png;base64,${png.toString('base64')}`;
+  if (dataUrl.length > 150_000) {
+    throw new HttpError(400, 'QR_TOO_LARGE', 'La imagen es muy pesada: recórtala para que solo se vea el QR');
+  }
+  res.json({ qrImage: dataUrl });
 }

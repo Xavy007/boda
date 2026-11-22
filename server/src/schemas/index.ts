@@ -125,6 +125,12 @@ export const settingsSchema = z.object({
       accountType: z.string().max(60).optional(),
       documentId: z.string().max(60).optional(),
       alias: z.string().max(120).optional(),
+      /** QR de pago como data URL PNG (lo genera POST /admin/settings/gift-qr) */
+      qrImage: z
+        .string()
+        .max(150_000, 'El QR es demasiado grande')
+        .refine((v) => v === '' || v.startsWith('data:image/png;base64,'), 'QR inválido')
+        .optional(),
     })
     .default({}),
   couplePhone: z.string().trim().min(6).max(30),

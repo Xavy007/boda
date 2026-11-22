@@ -16,7 +16,7 @@ import {
 } from '../controllers/admin/invitations.controller.js';
 import { editPhoto, listPhotos, removePhoto, sortPhotos, uploadPhotos } from '../controllers/admin/photos.controller.js';
 import { exportExcel, getLogs, getStats } from '../controllers/admin/reports.controller.js';
-import { getAdminSettings, getItinerary, updateAdminSettings, updateItinerary } from '../controllers/admin/settings.controller.js';
+import { getAdminSettings, getItinerary, updateAdminSettings, updateItinerary, uploadGiftQr } from '../controllers/admin/settings.controller.js';
 import { createTeamMember, deleteTeamMember, listTeam, resetTeamPassword } from '../controllers/admin/team.controller.js';
 import { adminLimiter, loginLimiter } from '../middlewares/rateLimits.js';
 import { requireAdmin, requireRole } from '../middlewares/requireAdmin.js';
@@ -69,6 +69,7 @@ adminRouter.delete('/photos/:id', removePhoto);
 
 adminRouter.get('/settings', getAdminSettings);
 adminRouter.put('/settings', updateAdminSettings);
+adminRouter.post('/settings/gift-qr', uploadImages.single('file'), uploadGiftQr);
 
 adminRouter.get('/team', listTeam);
 adminRouter.post('/team', createTeamMember);

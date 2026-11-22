@@ -39,6 +39,8 @@ export interface GiftInfo {
   accountType?: string;
   documentId?: string;
   alias?: string;
+  /** QR de pago (data URL PNG) */
+  qrImage?: string;
 }
 
 export interface StoryItem {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { api, ApiError } from '@/lib/api';
 import type { GiftInfo, Palette, StoryItem } from '@/lib/types';
@@ -19,6 +19,8 @@ export default function Settings() {
   const toast = useToast();
   const [s, setS] = useState<AdminSettings | null>(null);
   const [saving, setSaving] = useState(false);
+  const [qrUploading, setQrUploading] = useState(false);
+  const qrInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     api<AdminSettings>('/api/admin/settings').then(setS).catch(() => toast('Error al cargar la configuración', 'error'));
@@ -35,6 +37,21 @@ export default function Settings() {
     value: s.giftInfo[k] ?? '',
     onChange: (e: { target: { value: string } }) => set('giftInfo', { ...s.giftInfo, [k]: e.target.value }),
   });
+  const uploadQr = async (file: File) => {
+    setQrUploading(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const { qrImage } = await api<{ qrImage: string }>('/api/admin/settings/gift-qr', { method: 'POST', body: form });
+      setS((p) => (p ? { ...p, giftInfo: { ...p.giftInfo, qrImage } } : p));
+      toast('QR listo. Pulsa "Guardar cambios" para publicarlo.');
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : 'No se pudo subir el QR', 'error');
+    } finally {
+      setQrUploading(false);
+      if (qrInput.current) qrInput.current.value = '';
+    }
+  };
   const setStory = (i: number, patch: Partial<StoryItem>) => set('storyItems', s.storyItems.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
 
   const save = async (e: FormEvent) => {
@@ -111,6 +128,22 @@ export default function Settings() {
         <Field label="Tipo de cuenta"><input className="input" {...gift('accountType')} /></Field>
         <Field label="Documento (CI/NIT)"><input className="input" {...gift('documentId')} /></Field>
         <Field label="Alias"><input className="input" {...gift('alias')} /></Field>
+        <div className="sm:col-span-2">
+          <span className="label">QR de pago</span>
+          <div className="flex flex-wrap items-center gap-4">
+            {s.giftInfo.qrImage && <img src={s.giftInfo.qrImage} alt="QR de pago" className="h-32 w-32 rounded-xl border border-ink/10 bg-white object-contain p-1" />}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-outline" disabled={qrUploading} onClick={() => qrInput.current?.click()}>
+                {qrUploading ? 'Subiendo…' : s.giftInfo.qrImage ? 'Cambiar QR' : 'Subir QR'}
+              </button>
+              {s.giftInfo.qrImage && (
+                <button type="button" className="btn text-red-500" onClick={() => set('giftInfo', { ...s.giftInfo, qrImage: '' })}>Quitar</button>
+              )}
+            </div>
+            <input ref={qrInput} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={(e) => e.target.files?.[0] && uploadQr(e.target.files[0])} />
+          </div>
+          <span className="mt-1 block text-xs text-ink/45">Los invitados lo ven y pueden descargarlo para pagar desde su banco. Recorta la imagen para que solo se vea el QR.</span>
+        </div>
       </Group>
 
       <Group title="WhatsApp">
