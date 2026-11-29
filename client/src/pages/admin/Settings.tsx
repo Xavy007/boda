@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { api, ApiError } from '@/lib/api';
+import { isLightColor } from '@/lib/format';
 import type { GiftInfo, Palette, StoryItem } from '@/lib/types';
 import type { AdminSettings } from './types';
 import { Field, PageHeader, useToast } from './ui';
@@ -160,7 +161,18 @@ export default function Settings() {
             <span className="flex items-center gap-3">
               <input type="color" value={s.palette[k]} onChange={(e) => set('palette', { ...s.palette, [k]: e.target.value.toUpperCase() })} className="h-12 w-14 cursor-pointer rounded-xl border border-ink/10 bg-white" />
               <code className="text-sm text-ink/60">{s.palette[k]}</code>
+              {(k === 'sage' || k === 'gold') && (
+                <span
+                  className="ml-auto rounded-full px-4 py-2 text-sm font-medium"
+                  style={{ background: s.palette[k], color: isLightColor(s.palette[k]) ? s.palette.ink : '#fff' }}
+                >
+                  Botón de ejemplo
+                </span>
+              )}
             </span>
+            {(k === 'sage' || k === 'gold') && isLightColor(s.palette[k]) && (
+              <p className="mt-1 text-xs text-ink/55">Es un color muy claro: los botones se verán pálidos sobre fondo blanco. Conviene uno más intenso.</p>
+            )}
           </Field>
         ))}
         <Field label="URL de música (mp3, opcional)" className="sm:col-span-2" hint="Arranca solo cuando el invitado abre el sobre">

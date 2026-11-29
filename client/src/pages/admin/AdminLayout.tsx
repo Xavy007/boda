@@ -54,7 +54,7 @@ export default function AdminLayout() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${isActive ? 'bg-sage text-white' : 'text-ink/70 hover:bg-ink/5'}`
+                  `flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${isActive ? 'bg-sage text-on-sage' : 'text-ink/70 hover:bg-ink/5'}`
                 }
               >
                 <Icon className="h-5 w-5" /> {label}

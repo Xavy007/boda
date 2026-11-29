@@ -184,7 +184,7 @@ export default function Invitations() {
             key={f.value}
             type="button"
             onClick={() => setSideFilter(f.value)}
-            className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium transition ${sideFilter === f.value ? 'bg-gold text-white' : 'bg-white text-ink/70 ring-1 ring-ink/10'}`}
+            className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium transition ${sideFilter === f.value ? 'bg-gold text-on-gold' : 'bg-white text-ink/70 ring-1 ring-ink/10'}`}
           >
             {f.label} <span className="opacity-60">{sideCounts[f.value] ?? 0}</span>
           </button>
@@ -197,7 +197,7 @@ export default function Invitations() {
               key={f.value}
               type="button"
               onClick={() => setGiftFilter(f.value)}
-              className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium transition ${giftFilter === f.value ? 'bg-sage text-white' : 'bg-white text-ink/70 ring-1 ring-ink/10'}`}
+              className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium transition ${giftFilter === f.value ? 'bg-sage text-on-sage' : 'bg-white text-ink/70 ring-1 ring-ink/10'}`}
             >
               {f.label} <span className="opacity-60">{giftCounts[f.value]}</span>
             </button>
@@ -866,7 +866,7 @@ function ImportModal({ open, onClose, onDone }: { open: boolean; onClose: () => 
         Descargar plantilla CSV
       </button>
       <form onSubmit={upload} className="mt-4 grid gap-4">
-        <input type="file" accept=".csv,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full rounded-2xl border border-dashed border-ink/20 bg-white p-4 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sage file:px-4 file:py-2 file:text-white" />
+        <input type="file" accept=".csv,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full rounded-2xl border border-dashed border-ink/20 bg-white p-4 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sage file:px-4 file:py-2 file:text-on-sage" />
         {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
         {result && (
           <div className="rounded-2xl bg-white p-4 text-sm">

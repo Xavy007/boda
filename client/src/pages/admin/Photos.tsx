@@ -148,7 +148,7 @@ export default function Photos() {
                 key={s.value}
                 type="button"
                 onClick={() => setSection(s.value)}
-                className={`min-h-[44px] shrink-0 rounded-full px-4 text-sm font-medium transition ${section === s.value ? 'bg-sage text-white' : 'bg-ivory text-ink/70 ring-1 ring-ink/10'}`}
+                className={`min-h-[44px] shrink-0 rounded-full px-4 text-sm font-medium transition ${section === s.value ? 'bg-sage text-on-sage' : 'bg-ivory text-ink/70 ring-1 ring-ink/10'}`}
               >
                 {s.label}
               </button>

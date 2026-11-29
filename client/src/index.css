@@ -9,6 +9,9 @@
     --c-sage: 156 175 136;
     --c-gold: 201 169 110;
     --c-ink: 58 58 58;
+    /* Texto sobre botones salvia/dorado: blanco, u oscuro si el color de la paleta es muy claro */
+    --c-on-sage: 255 255 255;
+    --c-on-gold: 255 255 255;
     color-scheme: light;
   }
 
@@ -56,10 +59,10 @@
       active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-sage text-white shadow-[0_8px_24px_-10px_rgb(var(--c-sage))] hover:brightness-95;
+    @apply btn bg-sage text-on-sage shadow-[0_8px_24px_-10px_rgb(var(--c-sage))] hover:brightness-95;
   }
   .btn-gold {
-    @apply btn bg-gold text-white shadow-[0_8px_24px_-10px_rgb(var(--c-gold))] hover:brightness-95;
+    @apply btn bg-gold text-on-gold shadow-[0_8px_24px_-10px_rgb(var(--c-gold))] hover:brightness-95;
   }
   .btn-outline {
     @apply btn border border-ink/15 bg-white/70 text-ink backdrop-blur hover:border-gold hover:text-gold;

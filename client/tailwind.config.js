@@ -11,6 +11,8 @@ export default {
         sage: withVar('--c-sage'),
         gold: withVar('--c-gold'),
         ink: withVar('--c-ink'),
+        'on-sage': withVar('--c-on-sage'),
+        'on-gold': withVar('--c-on-gold'),
         paper: '#F3EDE3',
       },
       fontFamily: {

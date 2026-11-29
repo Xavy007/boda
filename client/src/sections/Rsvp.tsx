@@ -218,7 +218,7 @@ function RsvpForm({
                 className={`flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border px-4 text-base font-medium transition ${
                   selected
                     ? opt.value
-                      ? 'border-sage bg-sage text-white shadow-[0_10px_24px_-12px_rgb(var(--c-sage))]'
+                      ? 'border-sage bg-sage text-on-sage shadow-[0_10px_24px_-12px_rgb(var(--c-sage))]'
                       : 'border-ink/30 bg-ink/[0.06] text-ink'
                     : 'border-ink/10 bg-white text-ink/80 hover:border-sage/60'
                 }`}
