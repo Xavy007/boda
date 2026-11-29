@@ -15,6 +15,18 @@ export const isMobileDevice =
   typeof navigator !== 'undefined' &&
   (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 
+export const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+
+/**
+ * Link que abre la página actual en Chrome (Android). Sirve cuando el panel se abrió desde
+ * el navegador interno de WhatsApp/Instagram/Gmail u otro navegador sin selector de contactos.
+ */
+export function openInChromeUrl() {
+  const { host, pathname, search, hash } = window.location;
+  const fallback = encodeURIComponent(window.location.href);
+  return `intent://${host}${pathname}${search}${hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
+}
+
 const cleanPhone = (tel: string) => tel.replace(/[^\d+]/g, '');
 
 export async function pickContact(): Promise<PickedContact | null> {

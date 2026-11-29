@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { IconCopy, IconWhatsapp } from '@/components/Icons';
 import { api, ApiError, downloadFile } from '@/lib/api';
-import { canPickContacts, isMobileDevice, parseVcard, pickContact, type PickedContact } from '@/lib/contacts';
+import { canPickContacts, isAndroid, isMobileDevice, openInChromeUrl, parseVcard, pickContact, type PickedContact } from '@/lib/contacts';
 import { copyText } from '@/lib/format';
 import { canSeeGifts, fmtDateTime, type AdminInvitation, type DisplayStatus, type InvitationDetail, SIDE_LABELS, isCouple, type GuestSide } from './types';
 import { EmptyState, Field, Modal, PageHeader, StatusBadge, useAdminMe, useToast } from './ui';
@@ -404,19 +404,38 @@ function ContactImport({ onPick }: { onPick: (c: PickedContact) => void }) {
     if (c) onPick(c);
     else toast('El archivo no tiene un contacto válido', 'error');
   };
+  const vcfInput = (
+    <input type="file" accept=".vcf,text/vcard,text/x-vcard" className="sr-only" onChange={(e) => fromFile(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
+  );
+
+  // Chrome en Android: abre la agenda directamente
+  if (canPickContacts) {
+    return <button type="button" className="btn-outline w-full" onClick={fromPicker}>📱 Elegir de mis contactos</button>;
+  }
+
+  // Android en otro navegador (o el interno de WhatsApp/Instagram): lo mandamos a Chrome, que sí abre la agenda
+  if (isAndroid) {
+    return (
+      <div className="grid gap-1.5">
+        <a href={openInChromeUrl()} className="btn-outline w-full">📱 Elegir de mis contactos (abrir en Chrome)</a>
+        <p className="text-center text-xs text-ink/45">
+          Este navegador no puede abrir tu agenda. En Chrome sí: inicia sesión ahí y vuelve a crear la invitación.{' '}
+          <label className="cursor-pointer text-sage underline underline-offset-2">
+            O sube un contacto (.vcf){vcfInput}
+          </label>
+        </p>
+      </div>
+    );
+  }
+
+  // iPhone: Apple no deja que una página web lea los contactos; solo queda el archivo .vcf
   return (
     <div className="grid gap-1.5">
-      {canPickContacts ? (
-        <button type="button" className="btn-outline w-full" onClick={fromPicker}>📱 Elegir de mis contactos</button>
-      ) : (
-        <label className="btn-outline w-full cursor-pointer">
-          📱 Subir contacto (.vcf)
-          <input type="file" accept=".vcf,text/vcard,text/x-vcard" className="sr-only" onChange={(e) => fromFile(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
-        </label>
-      )}
-      {!canPickContacts && (
-        <p className="text-center text-xs text-ink/45">En iPhone: Contactos → elige a la persona → Compartir contacto → Guardar en Archivos, y súbelo aquí.</p>
-      )}
+      <label className="btn-outline w-full cursor-pointer">
+        📱 Subir contacto (.vcf)
+        {vcfInput}
+      </label>
+      <p className="text-center text-xs text-ink/45">En iPhone: Contactos → elige a la persona → Compartir contacto → Guardar en Archivos, y súbelo aquí.</p>
     </div>
   );
 }
