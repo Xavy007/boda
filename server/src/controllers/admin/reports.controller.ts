@@ -4,7 +4,7 @@ import { buildExportWorkbook } from '../../services/export.service.js';
 
 export async function getStats(req: Request, res: Response) {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const [total, sent, opened, byStatus, seats, attending, bySideStatus, blockedTotal, blockedWeek, recentBlocked] =
+  const [total, sent, opened, byStatus, seats, attending, bySideStatus, blockedTotal, blockedWeek, recentBlocked, responses] =
     await Promise.all([
       prisma.invitation.count(),
       prisma.invitation.count({ where: { sentAt: { not: null } } }),
@@ -21,9 +21,18 @@ export async function getStats(req: Request, res: Response) {
         take: 8,
         include: { invitation: { select: { id: true, familyName: true } } },
       }),
+      // Lista de quién confirmó y quién falta (para el resumen)
+      prisma.invitation.findMany({
+        where: { status: { in: ['CONFIRMADO', 'PENDIENTE'] } },
+        orderBy: [{ confirmedAt: 'desc' }, { familyName: 'asc' }],
+        select: { id: true, familyName: true, status: true, maxGuests: true, attendingCount: true, side: true, confirmedAt: true, sentAt: true, firstOpenedAt: true },
+      }),
     ]);
 
   const count = (s: string) => byStatus.find((b) => b.status === s)?._count._all ?? 0;
+  const seatsOf = (s: string) => bySideStatus.filter((r) => r.status === s).reduce((a, r) => a + (r._sum.maxGuests ?? 0), 0);
+  const confirmedSeats = seatsOf('CONFIRMADO');
+  const attendingGuests = attending._sum.attendingCount ?? 0;
 
   // Reporte por lado: novia, novio, de los dos y sin asignar
   const bySide = (['NOVIA', 'NOVIO', 'AMBOS', null] as const).map((side) => {
@@ -47,8 +56,18 @@ export async function getStats(req: Request, res: Response) {
     confirmed: count('CONFIRMADO'),
     rejected: count('RECHAZADO'),
     pending: count('PENDIENTE'),
-    attendingGuests: attending._sum.attendingCount ?? 0,
+    attendingGuests,
     seatsAssigned: seats._sum.maxGuests ?? 0,
+    // Personas (no familias): las que faltan responder y las que no vendrán
+    pendingGuests: seatsOf('PENDIENTE'),
+    declinedGuests: seatsOf('RECHAZADO') + Math.max(0, confirmedSeats - attendingGuests),
+    confirmedList: responses
+      .filter((r) => r.status === 'CONFIRMADO')
+      .map((r) => ({ id: r.id, familyName: r.familyName, side: r.side, guests: r.attendingCount, seats: r.maxGuests, date: r.confirmedAt })),
+    pendingList: responses
+      .filter((r) => r.status === 'PENDIENTE')
+      .sort((a, b) => a.familyName.localeCompare(b.familyName, 'es'))
+      .map((r) => ({ id: r.id, familyName: r.familyName, side: r.side, guests: 0, seats: r.maxGuests, sent: !!r.sentAt, opened: !!r.firstOpenedAt })),
     bySide,
     // Los bloqueos (IPs, navegadores) son solo para el administrador
     ...(req.adminRole === 'ADMIN' ? { blockedTotal, blockedWeek, recentBlocked } : { blockedTotal: 0, blockedWeek: 0, recentBlocked: [] }),

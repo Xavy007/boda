@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { api, downloadFile } from '@/lib/api';
@@ -17,6 +17,31 @@ function StatCard({ label, value, tone = 'default', hint }: { label: string; val
       <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50">{label}</p>
       <p className={`mt-2 font-serif text-4xl leading-none ${tones[tone]}`}>{value}</p>
       {hint && <p className="mt-1.5 text-xs text-ink/45">{hint}</p>}
+    </div>
+  );
+}
+
+function PeopleCount({ value, label, tone }: { value: number; label: string; tone: string }) {
+  return (
+    <div className="rounded-2xl bg-ivory p-4 text-center">
+      <p className={`font-serif text-4xl leading-none ${tone}`}>{value}</p>
+      <p className="mt-1.5 text-xs text-ink/55">{label}</p>
+    </div>
+  );
+}
+
+function PeopleList({ title, count, empty, children }: { title: string; count: string; empty: string; children: ReactNode[] }) {
+  return (
+    <div className="card !rounded-3xl p-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-serif text-2xl">{title}</p>
+        <p className="text-sm text-ink/50">{count}</p>
+      </div>
+      {children.length ? (
+        <ul className="mt-3 max-h-[360px] divide-y divide-ink/[0.06] overflow-y-auto pr-1">{children}</ul>
+      ) : (
+        <p className="mt-4 text-sm text-ink/50">{empty}</p>
+      )}
     </div>
   );
 }
@@ -71,6 +96,49 @@ export default function Dashboard() {
           <StatCard label="Sin responder" value={stats.total - stats.confirmed - stats.rejected} tone="gold" hint="familias" />
         )}
         <StatCard label="Personas" value={stats.attendingGuests} tone="sage" hint={`de ${stats.seatsAssigned} cupos`} />
+      </div>
+
+      <div className="card mt-6 !rounded-3xl p-6">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50">Personas</p>
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          <PeopleCount value={stats.attendingGuests} label="confirmadas" tone="text-sage" />
+          <PeopleCount value={stats.pendingGuests} label="faltan responder" tone="text-gold" />
+          <PeopleCount value={stats.declinedGuests} label="no asistirán" tone="text-rose-600" />
+        </div>
+        <p className="mt-3 text-xs text-ink/45">
+          De {stats.seatsAssigned} cupos en total. "No asistirán" incluye los lugares que una familia confirmó pero no usará.
+        </p>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <PeopleList title="Confirmaron" count={`${stats.attendingGuests} personas`} empty="Todavía nadie confirmó">
+          {stats.confirmedList.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <span className="min-w-0">
+                <span className="font-medium">{r.familyName}</span>
+                {r.side && <span className="ml-2 text-xs text-ink/45">{SIDE_LABELS[r.side]}</span>}
+              </span>
+              <span className="shrink-0 text-ink/60">
+                <b className="font-semibold text-sage">{r.guests}</b>
+                {r.guests < r.seats && <span className="text-ink/40"> de {r.seats}</span>} {r.guests === 1 ? 'persona' : 'personas'}
+              </span>
+            </li>
+          ))}
+        </PeopleList>
+        <PeopleList title="Faltan responder" count={`${stats.pendingGuests} personas`} empty="Todos respondieron 🎉">
+          {stats.pendingList.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <span className="min-w-0">
+                <span className="font-medium">{r.familyName}</span>
+                {r.side && <span className="ml-2 text-xs text-ink/45">{SIDE_LABELS[r.side]}</span>}
+              </span>
+              <span className="shrink-0 text-ink/60">
+                {r.seats} {r.seats === 1 ? 'cupo' : 'cupos'}
+                <span className="ml-2 text-xs text-ink/40">{r.opened ? 'la abrió' : r.sent ? 'enviada' : 'sin enviar'}</span>
+              </span>
+            </li>
+          ))}
+        </PeopleList>
       </div>
 
       <div className="card mt-6 !rounded-3xl p-6">

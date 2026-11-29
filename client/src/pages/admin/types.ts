@@ -112,6 +112,12 @@ export interface Stats {
   pending: number;
   attendingGuests: number;
   seatsAssigned: number;
+  /** Personas de invitaciones sin responder */
+  pendingGuests: number;
+  /** Personas que no vendrán: rechazos + cupos no usados de las que confirmaron */
+  declinedGuests: number;
+  confirmedList: { id: string; familyName: string; side: GuestSide | null; guests: number; seats: number; date: string | null }[];
+  pendingList: { id: string; familyName: string; side: GuestSide | null; seats: number; sent: boolean; opened: boolean }[];
   blockedTotal: number;
   blockedWeek: number;
   recentBlocked: AccessLogRow[];
