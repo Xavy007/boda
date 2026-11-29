@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { AdultsOnlyNotice } from '@/components/AdultsOnlyNotice';
 import { Divider, FloralBranch } from '@/components/Ornaments';
 import { ParallaxLayer } from '@/components/ParallaxLayer';
 import { Reveal } from '@/components/Reveal';
@@ -41,6 +42,13 @@ export function Greeting({ familyName, solo, companions, event }: { familyName: 
               : 'Con inmensa alegría queremos compartir con ustedes el día en que uniremos nuestras vidas. Su presencia hará de este momento algo aún más especial.'}
           </p>
         </Reveal>
+        {event.adultsOnly && (
+          <Reveal delay={0.45}>
+            <div className="mt-10">
+              <AdultsOnlyNotice solo={solo} />
+            </div>
+          </Reveal>
+        )}
         {(event.partnerOneParents || event.partnerTwoParents) && (
           <Reveal delay={0.5}>
             <p className="eyebrow mt-10">Con la bendición de nuestros padres</p>

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type FormEvent } from 'react';
+import { AdultsOnlyNotice } from '@/components/AdultsOnlyNotice';
 import { autoAddToCalendar, CalendarButtons } from '@/components/CalendarButtons';
 import { Celebration, RingsMark } from '@/components/Celebration';
 import { IconWhatsapp } from '@/components/Icons';
@@ -51,16 +52,14 @@ export function Rsvp({ token, data, onUpdate }: Props) {
           <p className="mx-auto mt-6 max-w-sm text-center font-serif text-xl text-ink/80 text-balance">
             {seatsText(seats, invitation.isPerson)}
           </p>
-          {event.adultsOnly && (
-            <p className="mx-auto mt-2 max-w-xs text-center font-serif text-[15px] italic text-ink/55 text-balance">
-              {solo
-                ? 'Con todo nuestro cariño, te compartimos que la celebración será para los mayores. Gracias por tu comprensión.'
-                : 'Con todo nuestro cariño, les compartimos que la celebración será para los mayores. Gracias por su comprensión.'}
-            </p>
-          )}
           <p className="mt-2 text-center text-sm text-ink/55">
             {rsvp.canEdit ? `Por favor, confirma antes del ${deadline}.` : `La confirmación cerró el ${deadline}.`}
           </p>
+          {event.adultsOnly && (
+            <div className="mt-6 px-1">
+              <AdultsOnlyNotice solo={solo} />
+            </div>
+          )}
         </Reveal>
       )}
 
