@@ -136,19 +136,19 @@ export function Envelope({ partnerOne, partnerTwo, familyName, solo, companions,
             {/* Anillo pulsante que invita a tocar */}
             {!opening && !reduce && (
               <motion.span
-                className="pointer-events-none absolute left-1/2 top-[60%] z-30 h-[104px] w-[104px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold"
+                className="pointer-events-none absolute left-1/2 top-[60%] z-30 -ml-[52px] -mt-[52px] h-[104px] w-[104px] rounded-full border-2 border-gold"
                 animate={{ scale: [1, 1.5], opacity: [0.7, 0] }}
                 transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
                 aria-hidden
               />
             )}
 
-            {/* Sello de cera */}
+            {/* Sello de cera (centrado con márgenes negativos: framer-motion pisa los translate de Tailwind) */}
             <motion.button
               type="button"
               onClick={(e) => (e.stopPropagation(), open())}
               aria-label="Abrir la invitación"
-              className="absolute left-1/2 top-[60%] z-40 grid h-[104px] w-[104px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full"
+              className="absolute left-1/2 top-[60%] z-40 -ml-[52px] -mt-[52px] grid h-[104px] w-[104px] place-items-center rounded-full"
               style={{
                 background: 'radial-gradient(circle at 35% 30%, #E2C690 0%, rgb(var(--c-gold)) 45%, #7a5a2e 100%)',
                 boxShadow:
