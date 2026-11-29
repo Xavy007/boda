@@ -39,6 +39,8 @@ export function Envelope({ partnerOne, partnerTwo, familyName, solo, companions,
   const [opening, setOpening] = useState(false);
   const [flapOpen, setFlapOpen] = useState(false);
   const [visible, setVisible] = useState(true);
+  // Logo del sello (public/sello.png); si no carga, se muestran las iniciales
+  const [logoFailed, setLogoFailed] = useState(false);
   const reduce = useReducedMotion();
 
   const open = () => {
@@ -160,11 +162,21 @@ export function Envelope({ partnerOne, partnerTwo, familyName, solo, companions,
                   : { scale: { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 0.6, delay: 0.6 } }
               }
             >
-              <span
-                className="grid h-[80px] w-[80px] place-items-center rounded-full border border-white/40 font-serif text-[2rem] font-medium tracking-wider text-white"
-                style={{ textShadow: '0 1px 2px rgb(0 0 0 / 0.4)' }}
-              >
-                {initials(partnerOne, partnerTwo)}
+              <span className="grid h-[80px] w-[80px] place-items-center rounded-full border border-white/40">
+                {logoFailed ? (
+                  <span className="font-serif text-[2rem] font-medium tracking-wider text-white" style={{ textShadow: '0 1px 2px rgb(0 0 0 / 0.4)' }}>
+                    {initials(partnerOne, partnerTwo)}
+                  </span>
+                ) : (
+                  <img
+                    src="/sello.png"
+                    alt=""
+                    draggable={false}
+                    onError={() => setLogoFailed(true)}
+                    className="h-[58px] w-[58px] object-contain opacity-95"
+                    style={{ filter: 'drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45))' }}
+                  />
+                )}
               </span>
             </motion.button>
           </motion.div>
