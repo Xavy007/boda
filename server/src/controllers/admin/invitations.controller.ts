@@ -42,8 +42,8 @@ function fillTemplate(template: string, inv: { familyName: string; maxGuests: nu
 }
 
 export async function listInvitations(req: Request, res: Response) {
-  // Los novios solo cargan datos: no ven los links privados ni las respuestas
-  const canSend = !forcedSide(req.adminRole);
+  // Todos pueden enviar los links; los novios no ven las respuestas
+  const canSeeResponses = !forcedSide(req.adminRole);
   const canSeeGift = canSeeGifts(req.adminRole);
   const [invitations, blocked, settings] = await Promise.all([
     prisma.invitation.findMany({
@@ -65,7 +65,7 @@ export async function listInvitations(req: Request, res: Response) {
       const text = fillTemplate(settings.whatsappTemplate, inv);
       return {
         id: inv.id,
-        token: canSend ? inv.token : null,
+        token: inv.token,
         familyName: inv.familyName,
         isPerson: inv.isPerson,
         side: inv.side,
@@ -79,16 +79,16 @@ export async function listInvitations(req: Request, res: Response) {
         firstOpenedAt: inv.firstOpenedAt,
         confirmedAt: inv.confirmedAt,
         notes: inv.notes,
-        respondentName: canSend ? inv.respondentName : null,
-        attendingCount: canSend ? inv.attendingCount : 0,
-        message: canSend ? inv.message : null,
+        respondentName: canSeeResponses ? inv.respondentName : null,
+        attendingCount: canSeeResponses ? inv.attendingCount : 0,
+        message: canSeeResponses ? inv.message : null,
         giftReceivedAt: canSeeGift ? inv.giftReceivedAt : null,
         giftNote: canSeeGift ? inv.giftNote : null,
         deviceCount: inv._count.devices,
         blockedCount: blockedMap.get(inv.id) ?? 0,
-        link: canSend ? invitationUrl(inv.token) : null,
-        whatsappUrl: canSend ? whatsappLink(inv.contactPhone, text) : null,
-        whatsappText: canSend ? text : null,
+        link: invitationUrl(inv.token),
+        whatsappUrl: whatsappLink(inv.contactPhone, text),
+        whatsappText: text,
         createdAt: inv.createdAt,
       };
     }),
@@ -178,11 +178,12 @@ export async function importFromFile(req: Request, res: Response) {
 }
 
 export async function markSent(req: Request, res: Response) {
-  const inv = await prisma.invitation.update({
-    where: { id: String(req.params.id) },
-    data: { sentAt: new Date() },
-  });
-  res.json({ sentAt: inv.sentAt });
+  // Los novios solo pueden marcar las invitaciones de su lado
+  const where = { id: String(req.params.id), ...visibleTo(req.adminRole) };
+  const sentAt = new Date();
+  const { count } = await prisma.invitation.updateMany({ where, data: { sentAt } });
+  if (!count) throw new HttpError(404, 'NOT_FOUND', 'Invitación no encontrada');
+  res.json({ sentAt });
 }
 
 export async function resetDevices(req: Request, res: Response) {

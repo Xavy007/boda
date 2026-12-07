@@ -36,7 +36,7 @@ export const canSeeGifts = (role: AdminRole) => role !== 'PLANNER';
 
 export type DisplayStatus = 'NO_ENVIADO' | 'ENVIADO' | 'ABIERTO' | 'CONFIRMADO' | 'RECHAZADO';
 
-/** token, link, whatsapp* y la respuesta llegan vacíos para los novios (solo cargan datos) */
+/** La respuesta (respondentName, attendingCount, message) llega vacía para los novios */
 export interface AdminInvitation {
   id: string;
   token: string | null;

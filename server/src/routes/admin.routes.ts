@@ -34,16 +34,16 @@ adminRouter.post('/logout', logout);
 
 adminRouter.use(adminLimiter, requireAdmin);
 
-// ── Todo el equipo: cargar familias, teléfonos y datos de contacto ──────────
+// ── Todo el equipo: cargar familias, teléfonos, datos de contacto y enviar los links ──────────
 adminRouter.get('/me', me);
 adminRouter.get('/invitations', listInvitations);
 adminRouter.post('/invitations', createInvitation);
 adminRouter.post('/invitations/import', uploadSpreadsheet.single('file'), importFromFile);
 adminRouter.put('/invitations/:id/contact', updateContact);
 adminRouter.put('/invitations/:id/gift', requireRole('ADMIN', 'NOVIA', 'NOVIO'), updateGift);
+adminRouter.post('/invitations/:id/mark-sent', markSent);
 
-// ── Administrador y wedding planner: confirmaciones, enviar links, reporte e itinerario
-adminRouter.post('/invitations/:id/mark-sent', requireRole('ADMIN', 'PLANNER'), markSent);
+// ── Administrador y wedding planner: confirmaciones, reporte e itinerario
 adminRouter.get('/stats', requireRole('ADMIN', 'PLANNER'), getStats);
 adminRouter.get('/export', requireRole('ADMIN', 'PLANNER'), exportExcel);
 adminRouter.get('/itinerary', requireRole('ADMIN', 'PLANNER'), getItinerary);

@@ -10,7 +10,7 @@ function passwordMailto(email: string, password: string) {
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-/** Cuentas del equipo: wedding planner y novios (que solo cargan los datos). */
+/** Cuentas del equipo: wedding planner y novios (cargan datos y envían los links). */
 export default function Team() {
   const toast = useToast();
   const [team, setTeam] = useState<TeamMember[] | null>(null);
@@ -74,7 +74,7 @@ export default function Team() {
       <section className="card !rounded-3xl p-5 sm:p-6">
         <ul className="space-y-1 text-sm text-ink/55">
           <li><b className="text-ink/75">Wedding planner:</b> revisa quién confirmó y cuántas personas van, envía los links por WhatsApp, exporta el Excel, carga familias y teléfonos y arma el itinerario.</li>
-          <li><b className="text-ink/75">Novia / Novio:</b> solo cargan familias, teléfonos y datos de contacto; lo que carga cada uno queda como invitado de su lado. No ven los links, las respuestas ni el reporte.</li>
+          <li><b className="text-ink/75">Novia / Novio:</b> cargan familias, teléfonos y datos de contacto, y envían los links por WhatsApp; lo que carga cada uno queda como invitado de su lado. No ven las respuestas ni el reporte.</li>
           <li>Ninguno ve fotos, la configuración ni los accesos, ni puede borrar invitaciones o cambiar cupos de las ya creadas.</li>
         </ul>
 

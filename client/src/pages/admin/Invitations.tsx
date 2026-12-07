@@ -40,7 +40,8 @@ export default function Invitations() {
   const toast = useToast();
   const { role } = useAdminMe();
   const isAdmin = role === 'ADMIN';
-  const canSend = !isCouple(role);
+  // Todos envían los links; los novios no ven estados ni respuestas
+  const canSeeResponses = !isCouple(role);
   const showGifts = canSeeGifts(role);
   const [giftFor, setGiftFor] = useState<AdminInvitation | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
@@ -156,7 +157,7 @@ export default function Invitations() {
           <>
             <button type="button" className="btn-primary" onClick={() => setCreating(true)}>+ Nueva</button>
             <button type="button" className="btn-outline" onClick={() => setImporting(true)}>Importar</button>
-            {canSend && (
+            {canSeeResponses && (
               <button type="button" className="btn-outline" onClick={() => downloadFile('/api/admin/export', 'invitados-boda.xlsx').catch(() => toast('Error al exportar', 'error'))}>
                 Exportar
               </button>
@@ -204,7 +205,7 @@ export default function Invitations() {
           ))}
         </div>
       )}
-      {canSend && (
+      {canSeeResponses && (
         <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
           {FILTERS.filter((f) => isAdmin || f.value !== 'BLOQUEADO').map((f) => (
             <button
@@ -234,12 +235,12 @@ export default function Invitations() {
                   </span>
                 )}
                 <p className="mt-1 text-xs text-ink/50">
-                  {canSend && inv.status === 'CONFIRMADO' ? `${inv.attendingCount} de ${inv.maxGuests} asisten${inv.respondentName ? ` (${inv.respondentName})` : ''}` : `${inv.maxGuests} cupos`}
+                  {canSeeResponses && inv.status === 'CONFIRMADO' ? `${inv.attendingCount} de ${inv.maxGuests} asisten${inv.respondentName ? ` (${inv.respondentName})` : ''}` : `${inv.maxGuests} cupos`}
                   {isAdmin && ` · ${inv.deviceCount}/${inv.maxDevices} dispositivos`}
                   {inv.contactPhone ? ` · ${inv.contactPhone}` : ' · sin teléfono'}
                 </p>
               </button>
-              {canSend && (
+              {canSeeResponses && (
                 <div className="flex flex-wrap gap-1.5">
                   <StatusBadge status={inv.displayStatus} />
                   {isAdmin && inv.blockedCount > 0 && <StatusBadge status="BLOQUEADO" />}
@@ -247,17 +248,13 @@ export default function Invitations() {
               )}
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              {canSend && (
-                <>
-                  <button type="button" onClick={() => sendWhatsapp(inv)} className="btn min-h-[44px] bg-[#25D366] px-4 text-white">
-                    <IconWhatsapp className="h-5 w-5" />
-                    {inv.sentAt && !inv.firstOpenedAt ? 'Reenviar' : inv.sentAt ? 'WhatsApp' : 'Enviar por WhatsApp'}
-                  </button>
-                  <button type="button" onClick={() => copyLink(inv)} className="btn-outline min-h-[44px] px-4">
-                    <IconCopy className="h-4 w-4" /> Copiar link
-                  </button>
-                </>
-              )}
+              <button type="button" onClick={() => sendWhatsapp(inv)} className="btn min-h-[44px] bg-[#25D366] px-4 text-white">
+                <IconWhatsapp className="h-5 w-5" />
+                {inv.sentAt && !inv.firstOpenedAt ? 'Reenviar' : inv.sentAt ? 'WhatsApp' : 'Enviar por WhatsApp'}
+              </button>
+              <button type="button" onClick={() => copyLink(inv)} className="btn-outline min-h-[44px] px-4">
+                <IconCopy className="h-4 w-4" /> Copiar link
+              </button>
               {isAdmin ? (
                 <button type="button" onClick={() => setDetailId(inv.id)} className="btn-outline min-h-[44px] px-4">
                   Detalle
