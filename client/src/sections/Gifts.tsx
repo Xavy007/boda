@@ -89,6 +89,12 @@ export function Gifts({ gift }: { gift: GiftInfo }) {
             ))}
           </div>
         )}
+        <div className="mt-6 border-t border-ink/[0.08] pt-5">
+          <p className="text-[11px] uppercase tracking-[0.16em] text-ink/50">En persona</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink/70 text-balance">
+            Si lo prefieres, también puedes entregarnos tu regalo en persona o en un sobre el día de la recepción. 💌
+          </p>
+        </div>
       </Reveal>
     </section>
   );

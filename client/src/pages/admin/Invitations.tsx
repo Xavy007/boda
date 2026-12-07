@@ -18,6 +18,11 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'BLOQUEADO', label: 'Bloqueado' },
 ];
 
+type View = 'POR_ENVIAR' | 'ENVIADAS';
+
+/** Ya enviada: se marcó como enviada, se abrió o ya respondieron */
+const isSent = (i: AdminInvitation) => i.displayStatus !== 'NO_ENVIADO';
+
 type SideFilter = 'TODOS' | GuestSide | 'SIN_LADO';
 
 const SIDE_FILTERS: { value: SideFilter; label: string }[] = [
@@ -46,6 +51,7 @@ export default function Invitations() {
   const [giftFor, setGiftFor] = useState<AdminInvitation | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
   const [items, setItems] = useState<AdminInvitation[] | null>(null);
+  const [view, setView] = useState<View>('POR_ENVIAR');
   const [filter, setFilter] = useState<Filter>('TODOS');
   const [sideFilter, setSideFilter] = useState<SideFilter>('TODOS');
   const [giftFilter, setGiftFilter] = useState<GiftFilter>('TODOS');
@@ -70,43 +76,49 @@ export default function Invitations() {
       .catch(() => undefined);
   }, [isAdmin]);
 
+  // Las enviadas se ocultan de "Por enviar" y pasan a "Ya enviadas"
+  const inView = useMemo(() => (items ?? []).filter((i) => isSent(i) === (view === 'ENVIADAS')), [items, view]);
+  const viewCounts = useMemo(() => {
+    const sent = (items ?? []).filter(isSent).length;
+    return { POR_ENVIAR: (items?.length ?? 0) - sent, ENVIADAS: sent };
+  }, [items]);
+
   const filtered = useMemo(() => {
-    if (!items) return [];
     const q = normalize(query.trim());
-    return items.filter((i) => {
+    return inView.filter((i) => {
       if (q && !normalize(i.familyName).includes(q)) return false;
       if (sideFilter !== 'TODOS' && (i.side ?? 'SIN_LADO') !== sideFilter) return false;
       if (giftFilter !== 'TODOS' && Boolean(i.giftReceivedAt) !== (giftFilter === 'CON')) return false;
-      if (filter === 'TODOS') return true;
+      if (view === 'POR_ENVIAR' || filter === 'TODOS') return true;
       if (filter === 'BLOQUEADO') return i.blockedCount > 0;
       return i.displayStatus === filter;
     });
-  }, [items, filter, sideFilter, giftFilter, query]);
+  }, [inView, view, filter, sideFilter, giftFilter, query]);
 
   // Conteos de regalo dentro del lado elegido
   const giftCounts = useMemo(() => {
-    const inSide = (items ?? []).filter((i) => sideFilter === 'TODOS' || (i.side ?? 'SIN_LADO') === sideFilter);
+    const inSide = inView.filter((i) => sideFilter === 'TODOS' || (i.side ?? 'SIN_LADO') === sideFilter);
     const con = inSide.filter((i) => i.giftReceivedAt).length;
     return { TODOS: inSide.length, CON: con, SIN: inSide.length - con };
-  }, [items, sideFilter]);
+  }, [inView, sideFilter]);
 
   // Los conteos por estado respetan el lado elegido, y los de lado cuentan todas
   const counts = useMemo(() => {
     const c: Record<string, number> = { TODOS: 0, BLOQUEADO: 0 };
-    for (const i of items ?? []) {
+    for (const i of inView) {
       if (sideFilter !== 'TODOS' && (i.side ?? 'SIN_LADO') !== sideFilter) continue;
       c.TODOS++;
       c[i.displayStatus] = (c[i.displayStatus] ?? 0) + 1;
       if (i.blockedCount) c.BLOQUEADO++;
     }
     return c;
-  }, [items, sideFilter]);
+  }, [inView, sideFilter]);
 
   const sideCounts = useMemo(() => {
-    const c: Record<string, number> = { TODOS: items?.length ?? 0 };
-    for (const i of items ?? []) c[i.side ?? 'SIN_LADO'] = (c[i.side ?? 'SIN_LADO'] ?? 0) + 1;
+    const c: Record<string, number> = { TODOS: inView.length };
+    for (const i of inView) c[i.side ?? 'SIN_LADO'] = (c[i.side ?? 'SIN_LADO'] ?? 0) + 1;
     return c;
-  }, [items]);
+  }, [inView]);
 
   const sendWhatsapp = async (inv: AdminInvitation) => {
     if (!inv.whatsappUrl && !isAdmin) {
@@ -123,6 +135,7 @@ export default function Invitations() {
     try {
       const { sentAt } = await api<{ sentAt: string }>(`/api/admin/invitations/${inv.id}/mark-sent`, { method: 'POST' });
       setItems((prev) => prev?.map((i) => (i.id === inv.id ? { ...i, sentAt, displayStatus: i.displayStatus === 'NO_ENVIADO' ? 'ENVIADO' : i.displayStatus } : i)) ?? null);
+      if (!isSent(inv)) toast(`${inv.familyName}: pasó a "Ya enviadas"`);
     } catch {
       toast('No se pudo marcar como enviado', 'error');
     }
@@ -171,6 +184,27 @@ export default function Invitations() {
         }
       />
 
+      <div className="mb-3 grid grid-cols-2 gap-2 rounded-2xl bg-ivory p-1" role="tablist" aria-label="Invitaciones por enviar o ya enviadas">
+        {([
+          ['POR_ENVIAR', 'Por enviar'],
+          ['ENVIADAS', 'Ya enviadas'],
+        ] as const).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => {
+              setView(v);
+              setFilter('TODOS');
+            }}
+            className={`min-h-[44px] rounded-xl text-sm font-semibold transition ${view === v ? 'bg-white text-ink shadow-sm' : 'text-ink/55'}`}
+          >
+            {label} <span className="opacity-60">{viewCounts[v]}</span>
+          </button>
+        ))}
+      </div>
+
       <input
         type="search"
         className="input"
@@ -205,9 +239,9 @@ export default function Invitations() {
           ))}
         </div>
       )}
-      {canSeeResponses && (
+      {canSeeResponses && view === 'ENVIADAS' && (
         <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
-          {FILTERS.filter((f) => isAdmin || f.value !== 'BLOQUEADO').map((f) => (
+          {FILTERS.filter((f) => f.value !== 'NO_ENVIADO' && (isAdmin || f.value !== 'BLOQUEADO')).map((f) => (
             <button
               key={f.value}
               type="button"
@@ -222,7 +256,9 @@ export default function Invitations() {
 
       <div className="mt-5 space-y-3">
         {items === null && <p className="text-sm text-ink/50">Cargando…</p>}
-        {items && !filtered.length && <EmptyState text="No hay invitaciones con ese filtro." />}
+        {items && !filtered.length && (
+          <EmptyState text={view === 'POR_ENVIAR' && !viewCounts.POR_ENVIAR ? '¡Todas las invitaciones ya fueron enviadas! 🎉' : 'No hay invitaciones con ese filtro.'} />
+        )}
         {filtered.map((inv) => (
           <article key={inv.id} className="card !rounded-3xl p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
