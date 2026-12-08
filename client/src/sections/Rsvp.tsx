@@ -23,7 +23,7 @@ interface Props {
 function seatsText(seats: number, isPerson: boolean) {
   if (seats === 1) return 'Hemos reservado 1 lugar para ti';
   if (!isPerson) return `Hemos reservado ${seats} lugares para ustedes`;
-  return seats === 2 ? 'Hemos reservado 2 lugares: para ti y tu acompañante' : `Hemos reservado ${seats} lugares para ti y tus acompañantes`;
+  return `Hemos reservado ${seats} lugares para ti`;
 }
 
 export function Rsvp({ token, data, onUpdate }: Props) {

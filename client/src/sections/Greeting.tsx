@@ -8,7 +8,7 @@ import { longDate } from '@/lib/format';
 import type { PublicEvent } from '@/lib/types';
 
 /** 2 · Saludo personalizado (en singular si la invitación es para una sola persona) */
-export function Greeting({ familyName, solo, companions, event }: { familyName: string; solo: boolean; companions: number; event: PublicEvent }) {
+export function Greeting({ familyName, solo, event }: { familyName: string; solo: boolean; event: PublicEvent }) {
   const ref = useRef<HTMLElement>(null);
   const floralY = useParallax(ref, 60);
 
@@ -26,18 +26,13 @@ export function Greeting({ familyName, solo, companions, event }: { familyName: 
           <h2 className="mt-5 font-script text-[2.9rem] leading-tight text-ink sm:text-6xl">
             {solo ? <span className="text-gold">{familyName}</span> : <>Querida familia <span className="text-gold">{familyName}</span></>}
           </h2>
-          {companions > 0 && (
-            <p className="mt-2 font-serif text-xl italic text-ink/60">{companions === 1 ? 'y acompañante' : 'y acompañantes'}</p>
-          )}
         </Reveal>
         <Reveal delay={0.3}>
           <Divider className="my-7" />
         </Reveal>
         <Reveal delay={0.4}>
           <p className="font-serif text-[1.3rem] leading-relaxed text-ink/80 text-balance">
-            {companions > 0
-              ? `Con inmensa alegría queremos compartir contigo el día en que uniremos nuestras vidas. Tu presencia y la de ${companions === 1 ? 'tu acompañante' : 'tus acompañantes'} harán de este momento algo aún más especial.`
-              : solo
+            {solo
               ? 'Con inmensa alegría queremos compartir contigo el día en que uniremos nuestras vidas. Tu presencia hará de este momento algo aún más especial.'
               : 'Con inmensa alegría queremos compartir con ustedes el día en que uniremos nuestras vidas. Su presencia hará de este momento algo aún más especial.'}
           </p>

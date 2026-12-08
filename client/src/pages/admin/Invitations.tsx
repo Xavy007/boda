@@ -368,7 +368,7 @@ export default function Invitations() {
 // ── Formulario crear / editar ─────────────────────────────────────────────────
 function inviteeHint(isPerson: boolean, maxGuests: number) {
   if (!isPerson) return maxGuests === 1 ? 'Con 1 cupo se le habla en singular, sin decir "familia"' : 'Se mostrará como "Querida familia …"';
-  return maxGuests > 1 ? `Se mostrará como "… y acompañante" (${maxGuests} cupos)` : 'Se mostrará solo su nombre';
+  return 'Se mostrará solo su nombre';
 }
 
 /** De qué lado es el invitado. La novia y el novio no lo eligen: queda del suyo. */
