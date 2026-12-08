@@ -48,7 +48,7 @@ async function main() {
     quotePhrase: 'El amor no consiste en mirarse el uno al otro, sino en mirar juntos en la misma dirección.',
     quoteAuthor: 'Antoine de Saint-Exupéry',
     closingPhrase: 'Gracias por ser parte de nuestra historia. ¡Te esperamos para celebrar!',
-    rsvpDeadline: new Date(`2027-02-28T23:59:00${TZ_OFFSET}`),
+    rsvpDeadline: new Date(`2026-12-18T23:59:00${TZ_OFFSET}`),
     giftInfo: {
       message:
         'Tu presencia es nuestro mejor regalo. Si deseas hacernos un obsequio, aquí tienes nuestros datos para una transferencia.',

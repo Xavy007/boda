@@ -34,16 +34,22 @@ function canSeeGifts(role: AdminRole | undefined) {
   return role === 'ADMIN' || role === 'NOVIA' || role === 'NOVIO';
 }
 
-/** Fecha que se pide a los invitados en el mensaje (a propósito, antes que la fecha límite real de Ajustes) */
-const WHATSAPP_CONFIRM_BY = '18 de diciembre';
+/** "18 de diciembre", en la zona horaria del evento (sale de la fecha límite RSVP de Ajustes) */
+function deadlineLabel(deadline: Date, timeZone: string) {
+  return new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', timeZone }).format(deadline);
+}
 
-function fillTemplate(template: string, inv: { familyName: string; maxGuests: number; token: string }) {
+function fillTemplate(
+  template: string,
+  inv: { familyName: string; maxGuests: number; token: string },
+  settings: { rsvpDeadline: Date; timezone: string },
+) {
   const body = template
     .replaceAll('{nombre_familia}', cleanFamilyName(inv.familyName))
     .replaceAll('{cupos}', String(inv.maxGuests))
     .replaceAll('{link}', invitationUrl(inv.token));
   // En WhatsApp, *texto* sale en negrita
-  const reminder = `*Por favor, no se olviden de confirmar antes del ${WHATSAPP_CONFIRM_BY}* 🙏`;
+  const reminder = `*Por favor, no se olviden de confirmar antes del ${deadlineLabel(settings.rsvpDeadline, settings.timezone)}* 🙏`;
   return `${body}\n\n${reminder}`;
 }
 
@@ -68,7 +74,7 @@ export async function listInvitations(req: Request, res: Response) {
 
   res.json(
     invitations.map((inv) => {
-      const text = fillTemplate(settings.whatsappTemplate, inv);
+      const text = fillTemplate(settings.whatsappTemplate, inv, settings);
       return {
         id: inv.id,
         token: inv.token,
