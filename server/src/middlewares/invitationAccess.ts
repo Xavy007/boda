@@ -3,7 +3,7 @@ import { DEVICE_COOKIE, deviceCookieOptions } from '../config/cookies.js';
 import { prisma } from '../lib/prisma.js';
 import { bindDevice } from '../services/device.service.js';
 import { blockedContactLink, getSettings } from '../services/event.service.js';
-import { TOKEN_REGEX } from '../services/token.service.js';
+import { TOKEN_REGEX, tokenRepairCandidate } from '../services/token.service.js';
 import { getClientIp } from '../utils/http.js';
 import { invitationExpiresAt } from '../utils/time.js';
 
@@ -18,6 +18,21 @@ function readFingerprint(req: Request): string | null {
 function readDeviceCookie(req: Request): string | null {
   const value = req.signedCookies?.[DEVICE_COOKIE];
   return typeof value === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(value) ? value : null;
+}
+
+/**
+ * Busca la invitación del token. Si no coincide exacto (WhatsApp a veces corta el
+ * link o le pega texto), la busca por su prefijo, siempre que sea único.
+ */
+async function findInvitation(token: string) {
+  if (TOKEN_REGEX.test(token)) {
+    const exact = await prisma.invitation.findUnique({ where: { token } });
+    if (exact) return exact;
+  }
+  const prefix = tokenRepairCandidate(token);
+  if (!prefix) return null;
+  const matches = await prisma.invitation.findMany({ where: { token: { startsWith: prefix } }, take: 2 });
+  return matches.length === 1 ? matches[0] : null;
 }
 
 /**
@@ -43,17 +58,16 @@ export async function invitationAccess(req: Request, res: Response, next: NextFu
 
   res.set('Cache-Control', 'no-store');
 
-  if (!TOKEN_REGEX.test(token)) {
+  const invitation = await findInvitation(token);
+  if (!invitation) {
+    // Se guarda lo recibido para poder ver cómo llegan dañados los links
+    console.warn('Token inválido recibido:', JSON.stringify(token.slice(0, 120)));
     await log(null, false, 'INVALID_TOKEN');
     res.status(404).json({ error: 'INVALID' });
     return;
   }
-
-  const invitation = await prisma.invitation.findUnique({ where: { token } });
-  if (!invitation) {
-    await log(null, false, 'INVALID_TOKEN');
-    res.status(404).json({ error: 'INVALID' });
-    return;
+  if (invitation.token !== token) {
+    console.warn('Token reparado:', JSON.stringify(token.slice(0, 120)), '→ invitación', invitation.id);
   }
 
   const settings = await getSettings();

@@ -11,6 +11,8 @@ import { cleanFamilyName } from '../utils/phone.js';
 function view(inv: Invitation, settings: EventSettings) {
   const canEdit = Date.now() <= settings.rsvpDeadline.getTime();
   return {
+    // El token correcto: si el link llegó dañado, la página corrige su URL
+    token: inv.token,
     invitation: {
       familyName: cleanFamilyName(inv.familyName),
       isPerson: inv.isPerson,

@@ -83,6 +83,7 @@ export interface PublicEvent {
 }
 
 export interface InvitationData {
+  token: string;
   invitation: {
     familyName: string;
     isPerson: boolean;

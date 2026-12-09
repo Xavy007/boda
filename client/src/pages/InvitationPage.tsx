@@ -50,6 +50,10 @@ export default function InvitationPage() {
         // Las fotos (guardadas en el disco del servidor) se piden después de validar el acceso
         const photos = await api<PhotosBySection>('/api/photos').catch(() => EMPTY_PHOTOS);
         if (cancelled) return;
+        // El link llegó dañado (WhatsApp lo cortó o le pegó texto): se deja la URL correcta
+        if (data.token && data.token !== token) {
+          window.history.replaceState(window.history.state, '', `/i/${data.token}${window.location.search}`);
+        }
         applyPalette(data.event.palette);
         document.title = `${data.event.partnerOneName} & ${data.event.partnerTwoName} · Nuestra boda`;
         setState({ status: 'ready', data, photos });
@@ -134,7 +138,7 @@ export default function InvitationPage() {
         <Itinerary items={event.itinerary} />
         <DressCode event={event} />
         <Gifts gift={event.giftInfo} />
-        <Rsvp token={token} data={data} onUpdate={(next) => setState({ status: 'ready', data: next, photos })} />
+        <Rsvp token={data.token} data={data} onUpdate={(next) => setState({ status: 'ready', data: next, photos })} />
         <Closing event={event} photo={photos.CIERRE[0]} />
       </main>
 
